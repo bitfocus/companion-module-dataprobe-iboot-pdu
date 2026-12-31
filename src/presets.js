@@ -1,236 +1,69 @@
-module.exports = {
-	setPresets: function (i) {
-		let self = i
-		let presets = []
+import { combineRgb } from '@companion-module/base'
+import { groupChoices, outletChoices, sequenceChoices } from './choices.js'
+import { ACTIVE_STYLE } from './feedbacks.js'
 
-		const foregroundColor = self.rgb(255, 255, 255) // White
-		const backgroundColorRed = self.rgb(255, 0, 0) // Red
-		const backgroundColorGreen = self.rgb(0, 255, 0) // Green
-		const backgroundColorOrange = self.rgb(255, 102, 0) // Orange
-
-		// ########################
-		// #### System Presets ####
-		// ########################
-
-		for (let i = 0; i < self.CHOICES_OUTLETS.length; i++) {
-			presets.push({
-				category: 'Outlet Control',
-				label: 'Turn On ' + self.CHOICES_OUTLETS[i].id,
-				bank: {
-					style: 'text',
-					text: 'OUTLET ON\\n' + self.CHOICES_OUTLETS[i].id,
-					size: '14',
-					color: '16777215',
-					bgcolor: self.rgb(0, 0, 0)
-				},
-				actions: [
-					{
-						action: 'outletOn',
-						options: {
-							outlet: self.CHOICES_OUTLETS[i].id
-						},
-					}
-				],
-				feedbacks: [
-					{
-						type: 'outletStatus',
-						options: {
-							outlet: self.CHOICES_OUTLETS[i].id,
-							option: 'On'
-						},
-						style: {
-							color: foregroundColor,
-							bgcolor: backgroundColorRed,
-						}
-					}
-				]
-			});
-
-			presets.push({
-				category: 'Outlet Control',
-				label: 'Turn Off ' + self.CHOICES_OUTLETS[i].id,
-				bank: {
-					style: 'text',
-					text: 'OUTLET OFF\\n' + self.CHOICES_OUTLETS[i].id,
-					size: '14',
-					color: '16777215',
-					bgcolor: self.rgb(0, 0, 0)
-				},
-				actions: [
-					{
-						action: 'outletOff',
-						options: {
-							outlet: self.CHOICES_OUTLETS[i].id
-						},
-					}
-				],
-				feedbacks: [
-					{
-						type: 'outletStatus',
-						options: {
-							outlet: self.CHOICES_OUTLETS[i].id,
-							option: 'Off'
-						},
-						style: {
-							color: foregroundColor,
-							bgcolor: backgroundColorRed,
-						}
-					}
-				]
-			});
-
-			presets.push({
-				category: 'Outlet Control',
-				label: 'Cycle ' + self.CHOICES_OUTLETS[i].id,
-				bank: {
-					style: 'text',
-					text: 'OUTLET CYCLE\\n' + self.CHOICES_OUTLETS[i].id,
-					size: '14',
-					color: '16777215',
-					bgcolor: self.rgb(0, 0, 0)
-				},
-				actions: [
-					{
-						action: 'outletCycle',
-						options: {
-							outlet: self.CHOICES_OUTLETS[i].id
-						},
-					}
-				],
-				feedbacks: [
-					{
-						type: 'outletStatus',
-						options: {
-							outlet: self.CHOICES_OUTLETS[i].id,
-							option: 'On'
-						},
-						style: {
-							color: foregroundColor,
-							bgcolor: backgroundColorRed,
-						}
-					}
-				]
-			});
+export function getPresets(device, label) {
+	const presets = {}
+	const preset = (id, name, text, actionId, options = {}, feedbacks = []) => {
+		presets[id] = {
+			type: 'simple',
+			name,
+			style: { text, size: 14, color: combineRgb(255, 255, 255), bgcolor: combineRgb(0, 0, 0) },
+			steps: [{ down: [{ actionId, options }], up: [] }],
+			feedbacks,
 		}
-
-		presets.push({
-			category: 'Outlet Control',
-			label: 'Turn All On',
-			bank: {
-				style: 'text',
-				text: 'ALL OUTLETS\\nON',
-				size: '14',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 0)
-			},
-			actions: [
-				{
-					action: 'outletOnAll'
-				}
-			]
-		});
-
-		presets.push({
-			category: 'Outlet Control',
-			label: 'Turn All Off',
-			bank: {
-				style: 'text',
-				text: 'ALL OUTLETS\\nOFF',
-				size: '14',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 0)
-			},
-			actions: [
-				{
-					action: 'outletOffAll'
-				}
-			]
-		});
-
-		for (let i = 0; i < self.CHOICES_GROUPS.length; i++) {
-			presets.push({
-				category: 'Group Control',
-				label: 'Turn On ' + (i+1),
-				bank: {
-					style: 'text',
-					text: '$(iboot-pdu:group_' + (i+1) + '_name)\\nON',
-					size: '14',
-					color: '16777215',
-					bgcolor: self.rgb(0, 0, 0)
-				},
-				actions: [
-					{
-						action: 'groupOn',
-						options: {
-							group: self.CHOICES_GROUPS[i].id
-						},
-					}
-				]
-			});
-
-			presets.push({
-				category: 'Group Control',
-				label: 'Turn Off ' + (i+1),
-				bank: {
-					style: 'text',
-					text: '$(iboot-pdu:group_' + (i+1) + '_name)\\nOFF',
-					size: '14',
-					color: '16777215',
-					bgcolor: self.rgb(0, 0, 0)
-				},
-				actions: [
-					{
-						action: 'groupOff',
-						options: {
-							group: self.CHOICES_GROUPS[i].id
-						},
-					}
-				]
-			});
-
-			presets.push({
-				category: 'Group Control',
-				label: 'Cycle ' + (i+1),
-				bank: {
-					style: 'text',
-					text: '$(iboot-pdu:group_' + (i+1) + '_name)\\nCYCLE',
-					size: '14',
-					color: '16777215',
-					bgcolor: self.rgb(0, 0, 0)
-				},
-				actions: [
-					{
-						action: 'groupCycle',
-						options: {
-							group: self.CHOICES_GROUPS[i].id
-						},
-					}
-				]
-			});
-		}
-
-		for (let i = 0; i < self.CHOICES_SEQUENCES.length; i++) {
-			presets.push({
-				category: 'Sequence Control',
-				label: 'Run\\n' + self.CHOICES_SEQUENCES[i].label,
-				bank: {
-					style: 'text',
-					text: '$(iboot-pdu:sequence_' + (i+1) + '_name)\\nRUN',
-					size: '14',
-					color: '16777215',
-					bgcolor: self.rgb(0, 0, 0)
-				},
-				actions: [
-					{
-						action: 'sequence',
-						options: {
-							sequence: self.CHOICES_SEQUENCES[i].id
-						},
-					}
-				]
-			});
-		}
-
-		return presets
+		return id
 	}
+	const outletPreset = (outlet, name, state, activeState) =>
+		preset(
+			`outlet${state}_${outlet}`,
+			`${name} ${outlet}`,
+			`OUTLET ${state.toUpperCase()}\\n${outlet}`,
+			`outlet${state}`,
+			{ outlet },
+			[{ feedbackId: 'outletStatus', options: { outlet, option: activeState }, style: ACTIVE_STYLE }],
+		)
+	const groupPreset = ({ id, label: name }, i, state) =>
+		preset(
+			`group${state}_${i + 1}`,
+			`${name}: ${state}`,
+			`$(${label}:group_${i + 1}_name)\\n${state.toUpperCase()}`,
+			`group${state}`,
+			{ group: id },
+		)
+
+	const structure = [
+		{
+			id: 'outlets',
+			name: 'Outlet Control',
+			definitions: [
+				...outletChoices(device).flatMap(({ id }) => [
+					outletPreset(id, 'Turn On', 'On', 'On'),
+					outletPreset(id, 'Turn Off', 'Off', 'Off'),
+					outletPreset(id, 'Cycle', 'Cycle', 'On'),
+				]),
+				preset('allOn', 'Turn All On', 'ALL OUTLETS\\nON', 'outletOnAll'),
+				preset('allOff', 'Turn All Off', 'ALL OUTLETS\\nOFF', 'outletOffAll'),
+			],
+		},
+		{
+			id: 'groups',
+			name: 'Group Control',
+			definitions: groupChoices(device).flatMap((group, i) =>
+				['On', 'Off', 'Cycle'].map((state) => groupPreset(group, i, state)),
+			),
+		},
+		{
+			id: 'sequences',
+			name: 'Sequence Control',
+			definitions: sequenceChoices(device).map(({ id, label: name }) => {
+				// Variables also count the sequences that are turned off
+				const number = device.sequences.findIndex(({ sequenceID }) => sequenceID === id) + 1
+				return preset(`sequence_${number}`, `Run ${name}`, `$(${label}:sequence_${number}_name)\\nRUN`, 'sequence', {
+					sequence: id,
+				})
+			}),
+		},
+	]
+	return { structure: structure.filter(({ definitions }) => definitions.length), presets }
 }
